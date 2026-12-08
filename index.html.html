@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>原茶製所 YUANCHA｜互動式團購試算器</title>
+  <!-- Google Fonts: Noto Sans TC & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans TC"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              bg: '#F5F7FA',
+              blue: '#1E40AF',
+              blueLight: '#2563EB',
+              blueSoft: '#EFF6FF',
+            }
+          },
+          boxShadow: {
+            'apple': '0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 1px 3px 0 rgba(15, 23, 42, 0.03)',
+            'apple-hover': '0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04)',
+            'sticky-bottom': '0 -8px 30px rgba(15, 23, 42, 0.08)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* 隱藏數字輸入框預設上下箭頭，維持極簡 Apple 視覺 */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    /* 自訂捲軸與平滑捲動 */
+    html {
+      scroll-behavior: smooth;
+      background-color: #F5F7FA;
+    }
+    /* 隱藏橫向捲動條但保留滑動功能 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-[#F5F7FA] text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-800 pb-48 sm:pb-44">
+
+  <!-- 頂部導覽列 -->
+  <header class="bg-white/85 backdrop-blur-md border-b border-slate-200/70 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#1E40AF] to-[#2563EB] flex items-center justify-center text-white shadow-sm shrink-0">
+          <!-- 極簡茶葉 SVG 圖示 -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c-4.97 0-9 4.03-9 9 0 3.92 2.51 7.24 6 8.48V21h6v-.52c3.49-1.24 6-4.56 6-8.48 0-4.97-4.03-9-9-9zm0 0c0 4.5 2.5 7.5 6 9m-6-9c0 4.5-2.5 7.5-6 9" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">原茶製所 YUANCHA</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-[#1E40AF] border border-blue-100 shrink-0">
+              多人團購對帳版
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 truncate">滿 30 罐享低溫宅配免運優惠・自動儲存紀錄</p>
+        </div>
+      </div>
+
+      <!-- 頂部快捷動作：古味紅茶補貨開關 -->
+      <div class="flex items-center gap-2 shrink-0">
+        <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-[#F5F7FA] px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-200/80 hover:border-slate-300 transition" title="切換古味紅茶是否開放選購測試">
+          <input type="checkbox" id="toggle-blacktea-restock" class="sr-only peer" />
+          <div class="w-8 h-4.5 bg-slate-300 rounded-full peer peer-checked:bg-emerald-500 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:after:translate-x-3.5"></div>
+          <span class="text-[11px] sm:text-xs font-medium text-slate-700">模擬古味紅茶補貨</span>
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主要內容區 -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+
+    <!-- 區塊 1：個人點單登記區（新增 / 編輯模式） -->
+    <section id="order-composer-section" class="bg-white rounded-3xl p-4 sm:p-6 shadow-apple border border-slate-100 transition-all">
+      <!-- 區塊標題與編輯模式提示 -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <span id="composer-badge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#1E40AF] text-white">新增點單</span>
+          <h2 id="composer-title" class="text-base sm:text-lg font-bold text-slate-900">登記團員個人購買紀錄</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            id="btn-clear-draft"
+            type="button"
+            class="px-3 py-1.5 rounded-xl text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200/80 transition"
+          >
+            清空目前選單
+          </button>
+          <button
+            id="btn-cancel-edit"
+            type="button"
+            class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 hover:bg-amber-100 transition"
+          >
+            取消編輯
+          </button>
+        </div>
+      </div>
+
+      <!-- 訂購人姓名與備註輸入列 -->
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 mt-4">
+        <div class="sm:col-span-5">
+          <label for="input-buyer-name" class="block text-xs font-semibold text-slate-700 mb-1.5">
+            訂購人姓名 <span class="text-rose-500">*</span>
+          </label>
+          <input
+            id="input-buyer-name"
+            type="text"
+            maxlength="24"
+            placeholder="請輸入姓名（例如：王小明、行銷部-Amy）"
+            class="w-full h-10 px-3.5 rounded-xl bg-[#F5F7FA] border border-slate-200/90 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/30 focus:border-[#2563EB] transition"
+          />
+          <!-- 快速帶入常用暱稱／團員標籤 -->
+          <div id="quick-name-chips" class="flex items-center gap-1.5 flex-wrap mt-2">
+            <!-- 由 JS 動態渲染快速姓名建議 -->
+          </div>
+        </div>
+
+        <div class="sm:col-span-7">
+          <label for="input-buyer-note" class="block text-xs font-semibold text-slate-700 mb-1.5">
+            備註事項 <span class="text-slate-400 font-normal">（選填）</span>
+          </label>
+          <input
+            id="input-buyer-note"
+            type="text"
+            maxlength="60"
+            placeholder="例如：少冰微糖、先放茶水間冰箱、已轉帳尾數1234..."
+            class="w-full h-10 px-3.5 rounded-xl bg-[#F5F7FA] border border-slate-200/90 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/30 focus:border-[#2563EB] transition"
+          />
+          <div class="flex items-center gap-1.5 flex-wrap mt-2">
+            <span class="text-[11px] text-slate-400">快速備註：</span>
+            <button type="button" onclick="appendNote('無糖去冰')" class="px-2 py-0.5 rounded-md text-[11px] bg-slate-100 hover:bg-slate-200/80 text-slate-600 transition">無糖去冰</button>
+            <button type="button" onclick="appendNote('微糖少冰')" class="px-2 py-0.5 rounded-md text-[11px] bg-slate-100 hover:bg-slate-200/80 text-slate-600 transition">微糖少冰</button>
+            <button type="button" onclick="appendNote('先冰冰箱')" class="px-2 py-0.5 rounded-md text-[11px] bg-slate-100 hover:bg-slate-200/80 text-slate-600 transition">先冰冰箱</button>
+            <button type="button" onclick="appendNote('已LINE Pay')" class="px-2 py-0.5 rounded-md text-[11px] bg-slate-100 hover:bg-slate-200/80 text-slate-600 transition">已LINE Pay</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 分類篩選標籤列 -->
+      <div class="flex items-center justify-between gap-2 mt-5 mb-3 pt-4 border-t border-slate-100">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5" id="category-tabs">
+          <!-- 由 JS 動態渲染分類按鈕 -->
+        </div>
+        <span class="hidden md:inline text-xs text-slate-400">請選擇此人要購買的飲品與瓶型數量</span>
+      </div>
+
+      <!-- 商品選擇網格 -->
+      <div id="product-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <!-- 由 JS 動態渲染各商品卡片 -->
+      </div>
+
+      <!-- 個人點單區底部確認列 -->
+      <div class="mt-5 pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#F5F7FA]/80 p-3.5 sm:p-4 rounded-2xl">
+        <div class="flex items-center gap-4 sm:gap-6">
+          <div>
+            <span class="text-xs text-slate-500 block">此人目前選購</span>
+            <div class="flex items-baseline gap-1">
+              <span id="draft-total-bottles" class="text-xl font-bold text-slate-900 tabular-nums">0</span>
+              <span class="text-xs text-slate-500">罐</span>
+            </div>
+          </div>
+          <div class="h-8 w-px bg-slate-200"></div>
+          <div>
+            <span class="text-xs text-slate-500 block">個人應付小計</span>
+            <div class="flex items-baseline gap-1">
+              <span class="text-xs font-semibold text-[#1E40AF]">NT$</span>
+              <span id="draft-total-price" class="text-xl font-bold text-[#1E40AF] tabular-nums">0</span>
+            </div>
+          </div>
+          <div id="composer-error-msg" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-xl">
+            <!-- 錯誤提示 -->
+          </div>
+        </div>
+
+        <button
+          id="btn-submit-order"
+          type="button"
+          class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-[#1E40AF] to-[#2563EB] hover:brightness-110 active:scale-[0.98] shadow-md shadow-blue-700/20 transition-all shrink-0"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span id="btn-submit-text">加入團購紀錄</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 區塊 2：個人購買紀錄列表（對帳與收款管理） -->
+    <section class="bg-white rounded-3xl p-4 sm:p-6 shadow-apple border border-slate-100">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">團員購買紀錄與收款對帳</h2>
+            <span id="member-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-[#1E40AF] border border-blue-100 tabular-nums">0 人</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">點擊卡片上的收款標籤可一鍵切換「已收款 / 未收款」狀態</p>
+        </div>
+
+        <!-- 列表操作與篩選 -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- 收款篩選器 -->
+          <div class="inline-flex rounded-xl bg-[#F5F7FA] p-1 border border-slate-200/70 text-xs font-medium" id="payment-filter-group">
+            <button type="button" data-filter="all" class="payment-filter-btn px-2.5 py-1 rounded-lg bg-white text-slate-900 shadow-2xs transition">全部</button>
+            <button type="button" data-filter="unpaid" class="payment-filter-btn px-2.5 py-1 rounded-lg text-slate-500 hover:text-slate-800 transition">未收款</button>
+            <button type="button" data-filter="paid" class="payment-filter-btn px-2.5 py-1 rounded-lg text-slate-500 hover:text-slate-800 transition">已收款</button>
+          </div>
+
+          <button
+            id="btn-load-sample"
+            type="button"
+            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold text-[#1E40AF] bg-blue-50 hover:bg-blue-100/80 border border-blue-100 transition"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span>載入範例名單</span>
+          </button>
+
+          <button
+            id="btn-clear-all-records"
+            type="button"
+            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-medium text-rose-600 bg-rose-50/70 hover:bg-rose-100/80 border border-rose-100 transition"
+          >
+            <span>清空全部紀錄</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 收款金額概覽小條 -->
+      <div id="payment-summary-strip" class="hidden grid-cols-3 gap-2.5 mt-4 p-3 rounded-2xl bg-[#F5F7FA] border border-slate-200/60 text-center sm:text-left">
+        <div class="sm:flex sm:items-center sm:justify-between sm:px-2">
+          <span class="text-[11px] sm:text-xs text-slate-500 block">全團應收總額</span>
+          <span id="strip-total-amount" class="text-xs sm:text-sm font-bold text-slate-900 tabular-nums">NT$0</span>
+        </div>
+        <div class="sm:flex sm:items-center sm:justify-between sm:px-2 sm:border-l sm:border-slate-200">
+          <span class="text-[11px] sm:text-xs text-emerald-600 font-medium block">已收款金額</span>
+          <span id="strip-paid-amount" class="text-xs sm:text-sm font-bold text-emerald-600 tabular-nums">NT$0</span>
+        </div>
+        <div class="sm:flex sm:items-center sm:justify-between sm:px-2 sm:border-l sm:border-slate-200">
+          <span class="text-[11px] sm:text-xs text-amber-600 font-medium block">待收款金額</span>
+          <span id="strip-unpaid-amount" class="text-xs sm:text-sm font-bold text-amber-600 tabular-nums">NT$0</span>
+        </div>
+      </div>
+
+      <!-- 個人購買紀錄卡片容器 -->
+      <div id="records-list" class="mt-4 space-y-3">
+        <!-- 由 JS 動態渲染個人訂單卡片 -->
+      </div>
+
+      <!-- 尚無團購紀錄的空狀態 -->
+      <div id="records-empty-state" class="py-10 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <h3 id="empty-records-title" class="text-sm sm:text-base font-bold text-slate-800 mb-1">目前尚未有任何團員購買紀錄</h3>
+        <p id="empty-records-desc" class="text-xs sm:text-sm text-slate-500 mb-4">請在上方輸入訂購人姓名並選擇飲料加入，或直接載入範例名單體驗多人對帳功能。</p>
+        <button
+          type="button"
+          onclick="loadSampleRecords()"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#1E40AF] text-white hover:bg-[#2563EB] transition"
+        >
+          一鍵載入範例團購名單（湊滿 30 罐）
+        </button>
+      </div>
+    </section>
+
+    <!-- 區塊 3：廠商下單品項總表 -->
+    <section class="bg-white rounded-3xl p-4 sm:p-6 shadow-apple border border-slate-100">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3.5 border-b border-slate-100">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-[#2563EB]"></span>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">廠商下單品項總表</h2>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">自動合併計算全團各品項與瓶型總罐數，方便團主對照官網下單</p>
+        </div>
+        <span id="vendor-summary-badge" class="text-xs font-semibold text-slate-500 bg-[#F5F7FA] px-3 py-1 rounded-xl border border-slate-200/70 self-start sm:self-auto">
+          共 0 種規格・0 罐
+        </span>
+      </div>
+
+      <div id="vendor-summary-container" class="mt-4">
+        <!-- 由 JS 動態渲染廠商下單彙整表格 -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 底部固定全團即時統計與 30 罐免運進度看板 -->
+  <footer class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-lg border-t border-slate-200/90 shadow-sticky-bottom">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 sm:py-3.5">
+      <!-- 免運進度條區塊 -->
+      <div class="mb-2.5">
+        <div class="flex items-center justify-between text-xs sm:text-sm mb-1.5">
+          <div id="shipping-status-text" class="font-semibold text-slate-700 flex items-center gap-1.5">
+            <!-- JS 動態更新免運狀態文字 -->
+          </div>
+          <span id="shipping-progress-label" class="text-xs font-medium text-slate-500 tabular-nums">0 / 30 罐</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden p-0.5 border border-slate-200/60">
+          <div
+            id="shipping-progress-bar"
+            class="h-full rounded-full bg-gradient-to-r from-[#1E40AF] to-[#2563EB] transition-all duration-500 ease-out"
+            style="width: 0%"
+          ></div>
+        </div>
+      </div>
+
+      <!-- 全團數據統計與明細按鈕列 -->
+      <div class="flex items-center justify-between gap-2 sm:gap-3">
+        <!-- 左側統計數據 -->
+        <div class="flex items-center gap-3 sm:gap-5 overflow-x-auto no-scrollbar">
+          <div class="shrink-0">
+            <div class="text-[11px] text-slate-500">全團人數</div>
+            <div class="flex items-baseline gap-0.5">
+              <span id="stat-total-people" class="text-base sm:text-xl font-bold text-slate-900 tabular-nums">0</span>
+              <span class="text-xs text-slate-500">人</span>
+            </div>
+          </div>
+
+          <div class="h-7 w-px bg-slate-200 shrink-0"></div>
+
+          <div class="shrink-0">
+            <div class="text-[11px] text-slate-500">全團總罐數</div>
+            <div class="flex items-baseline gap-1">
+              <span id="stat-total-bottles" class="text-base sm:text-xl font-bold text-slate-900 tabular-nums">0</span>
+              <span class="text-xs text-slate-500">罐</span>
+              <span id="stat-bottle-breakdown" class="hidden lg:inline text-xs text-slate-400">(獨享 0 / 共享 0)</span>
+            </div>
+          </div>
+
+          <div class="h-7 w-px bg-slate-200 shrink-0"></div>
+
+          <div class="shrink-0">
+            <div class="text-[11px] text-slate-500">全團總金額</div>
+            <div class="flex items-baseline gap-0.5">
+              <span class="text-xs font-semibold text-[#1E40AF]">NT$</span>
+              <span id="stat-total-price" class="text-base sm:text-xl font-bold text-[#1E40AF] tabular-nums">0</span>
+            </div>
+          </div>
+
+          <div class="hidden md:block h-7 w-px bg-slate-200 shrink-0"></div>
+
+          <div class="hidden md:block shrink-0">
+            <div class="text-[11px] text-slate-500">已收 / 待收款</div>
+            <div class="flex items-center gap-1.5 text-xs font-bold tabular-nums mt-0.5">
+              <span id="stat-paid-price" class="text-emerald-600">已收 $0</span>
+              <span class="text-slate-300">/</span>
+              <span id="stat-unpaid-price" class="text-amber-600">待收 $0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側一鍵複製明細按鈕 -->
+        <button
+          id="btn-open-summary"
+          type="button"
+          class="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-[#1E40AF] to-[#2563EB] hover:brightness-110 active:scale-[0.98] shadow-md shadow-blue-700/20 transition-all shrink-0"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+          </svg>
+          <span>複製群組統計</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 雙格式訂單明細預覽與一鍵複製 Modal -->
+  <div id="summary-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs transition-opacity">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border border-slate-100 transform transition-all" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-blue-50 text-[#1E40AF] flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+          </div>
+          <h3 id="modal-title" class="text-base sm:text-lg font-bold text-slate-900">LINE 群組統計文案預覽</h3>
+        </div>
+        <button id="btn-close-modal" type="button" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- 雙格式切換分頁 -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[#F5F7FA] border border-slate-200/80 mt-3.5">
+        <button
+          id="tab-format-member"
+          type="button"
+          onclick="switchSummaryFormat('member')"
+          class="py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-white text-[#1E40AF] shadow-xs transition"
+        >
+          群組個人明細＆收款狀態
+        </button>
+        <button
+          id="tab-format-vendor"
+          type="button"
+          onclick="switchSummaryFormat('vendor')"
+          class="py-2 px-3 rounded-xl text-xs sm:text-sm font-medium text-slate-500 hover:text-slate-800 transition"
+        >
+          廠商下單數量總表
+        </button>
+      </div>
+
+      <p id="modal-format-hint" class="text-xs text-slate-500 mt-2.5 mb-2">
+        列出每位團員購買品項、應付金額與 ✅已收 / ⬜未收 狀態，方便貼上 LINE 群組催收對帳：
+      </p>
+
+      <!-- 文字預覽框 -->
+      <textarea
+        id="summary-textarea"
+        readonly
+        rows="12"
+        class="w-full rounded-2xl bg-[#F5F7FA] border border-slate-200/90 p-3.5 text-xs sm:text-sm font-mono text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-blue-500/30 resize-none"
+      ></textarea>
+
+      <!-- 複製成功提示 -->
+      <div id="copy-toast" class="mt-2.5 hidden items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+        <span>已成功複製到剪貼簿！可直接貼上 LINE 群組</span>
+      </div>
+
+      <!-- Modal 底部按鈕 -->
+      <div class="mt-4 flex items-center justify-end gap-2.5">
+        <button
+          id="btn-close-modal-bottom"
+          type="button"
+          class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition"
+        >
+          關閉
+        </button>
+        <button
+          id="btn-copy-summary"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-[#1E40AF] hover:bg-[#2563EB] active:scale-[0.98] shadow-sm transition"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          <span>一鍵複製此格式</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 清空全部紀錄確認浮層（取代 confirm） -->
+  <div id="clear-confirm-bar" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-3 bg-slate-900 text-white px-4 py-2.5 rounded-2xl shadow-xl text-xs sm:text-sm">
+    <span>確定要清空所有團員的購買紀錄嗎？</span>
+    <button id="btn-confirm-clear" type="button" class="px-3 py-1 rounded-lg bg-rose-500 hover:bg-rose-600 font-semibold text-white transition">確定清空</button>
+    <button id="btn-cancel-clear" type="button" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 transition">取消</button>
+  </div>
+
+  <!-- 操作回饋輕提示 Toast -->
+  <div id="action-toast" class="fixed top-20 right-4 sm:right-6 z-50 hidden items-center gap-2 bg-slate-900/95 text-white px-4 py-2.5 rounded-2xl shadow-lg text-xs sm:text-sm font-medium transition-all">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="action-toast-text">已完成操作</span>
+  </div>
+
+  <script>
+    /**
+     * 原茶製所 YUANCHA 完整商品資料結構
+     * soloPrice: 獨享瓶 (580ml) 價格，null 代表官網未列出
+     * sharePrice: 共享瓶 (920ml) 價格，null 代表官網未列出
+     */
+    const PRODUCTS = [
+      {
+        id: 'sijichun',
+        name: '四季春',
+        category: '經典冷泡',
+        badge: null,
+        isSoldOut: false,
+        description: '清香回甘、茶韻悠長，無糖冷泡首選',
+        soloPrice: 70,
+        sharePrice: 120,
+      },
+      {
+        id: 'jinxuan',
+        name: '金萱',
+        category: '經典冷泡',
+        badge: null,
+        isSoldOut: false,
+        description: '淡雅奶香與清甜花韻交織的台灣高山茶',
+        soloPrice: null, // 官網未列出
+        sharePrice: 120,
+      },
+      {
+        id: 'wintermelon_lemon',
+        name: '冬瓜檸檬',
+        category: '古味系列',
+        badge: null,
+        isSoldOut: false,
+        description: '古法熬製冬瓜露佐鮮榨檸檬，酸甜解膩',
+        soloPrice: 60,
+        sharePrice: 90,
+      },
+      {
+        id: 'grass_jelly',
+        name: '仙草茶',
+        category: '古味系列',
+        badge: null,
+        isSoldOut: false,
+        description: '慢火熬煮關西仙草乾，草本甘醇降火氣',
+        soloPrice: 60,
+        sharePrice: 90,
+      },
+      {
+        id: 'classic_black_tea',
+        name: '古味紅茶',
+        category: '古味系列',
+        badge: '官網售完',
+        isSoldOut: true,
+        description: '傳統決明子麥香紅茶，懷舊順口不澀',
+        soloPrice: 50,
+        sharePrice: 70,
+      },
+      {
+        id: 'sincere_milk_tea',
+        name: '誠意奶茶',
+        category: '奶茶系列',
+        badge: '人氣商品',
+        isSoldOut: false,
+        description: '濃厚茶底搭配香醇乳源，招牌必點人氣王',
+        soloPrice: 70,
+        sharePrice: 120,
+      },
+      {
+        id: 'memory_milk_tea',
+        name: '時憶奶茶',
+        category: '奶茶系列',
+        badge: null,
+        isSoldOut: false,
+        description: '溫潤懷舊風味奶茶，重溫記憶中的經典比例',
+        soloPrice: 70,
+        sharePrice: null, // 官網未列出
+      }
+    ];
+
+    /**
+     * 範例多人團購名單（共 6 人、30 罐免運達標，方便一鍵測試對帳與總表）
+     */
+    const SAMPLE_RECORDS = [
+      {
+        id: 'sample_1',
+        name: '林冠宇（團主）',
+        note: '先放茶水間大冰箱',
+        paid: true,
+        items: {
+          'sincere_milk_tea_solo': 4,
+          'sijichun_solo': 3,
+        }
+      },
+      {
+        id: 'sample_2',
+        name: '陳思妤 Amy',
+        note: '微糖少冰，已轉帳尾數4821',
+        paid: true,
+        items: {
+          'sincere_milk_tea_solo': 3,
+          'memory_milk_tea_solo': 2,
+        }
+      },
+      {
+        id: 'sample_3',
+        name: '張哲瑋 Kevin',
+        note: '家庭週末聚餐帶回家',
+        paid: false,
+        items: {
+          'jinxuan_share': 2,
+          'wintermelon_lemon_share': 2,
+        }
+      },
+      {
+        id: 'sample_4',
+        name: '黃雅婷',
+        note: '無糖去冰',
+        paid: true,
+        items: {
+          'sijichun_solo': 4,
+          'grass_jelly_solo': 2,
+        }
+      },
+      {
+        id: 'sample_5',
+        name: '吳俊傑 Jason',
+        note: '下午開會要喝，稍晚給現金',
+        paid: false,
+        items: {
+          'wintermelon_lemon_solo': 3,
+          'sincere_milk_tea_share': 1,
+        }
+      },
+      {
+        id: 'sample_6',
+        name: '劉佳穎 Chloe',
+        note: '',
+        paid: false,
+        items: {
+          'memory_milk_tea_solo': 2,
+          'grass_jelly_share': 2,
+        }
+      }
+    ];
+
+    const CATEGORIES = ['全部品項', '經典冷泡', '古味系列', '奶茶系列'];
+    const FREE_SHIPPING_THRESHOLD = 30;
+    const STORAGE_KEY = 'yuancha_group_buy_v2';
+
+    // 應用程式狀態
+    const state = {
+      // 目前個人點單草稿區狀態
+      draft: {
+        editingId: null, // 若為 null 代表新增模式；若有值代表正在編輯某筆紀錄 ID
+        name: '',
+        note: '',
+        quantities: {}, // key: `${productId}_${type}`, value: int >= 0
+      },
+      // 所有已儲存的團員購買紀錄陣列
+      records: [],
+      // 介面篩選與開關
+      activeCategory: '全部品項',
+      paymentFilter: 'all', // 'all' | 'paid' | 'unpaid'
+      blackTeaRestocked: false,
+      summaryFormat: 'member', // 'member' | 'vendor'
+    };
+
+    /**
+     * 初始化草稿區各品項數量為 0
+     */
+    function resetDraftQuantities() {
+      state.draft.quantities = {};
+      PRODUCTS.forEach(p => {
+        if (p.soloPrice !== null) state.draft.quantities[`${p.id}_solo`] = 0;
+        if (p.sharePrice !== null) state.draft.quantities[`${p.id}_share`] = 0;
+      });
+    }
+
+    /**
+     * 從 localStorage 讀取已保存的團購紀錄
+     */
+    function loadFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.records)) {
+          state.records = parsed.records;
+        }
+        if (typeof parsed.blackTeaRestocked === 'boolean') {
+          state.blackTeaRestocked = parsed.blackTeaRestocked;
+          document.getElementById('toggle-blacktea-restock').checked = state.blackTeaRestocked;
+        }
+      } catch (err) {
+        console.error('讀取 localStorage 失敗:', err);
+      }
+    }
+
+    /**
+     * 將目前團購紀錄寫入 localStorage
+     */
+    function saveToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          records: state.records,
+          blackTeaRestocked: state.blackTeaRestocked,
+          updatedAt: Date.now()
+        }));
+      } catch (err) {
+        console.error('儲存 localStorage 失敗:', err);
+      }
+    }
+
+    /**
+     * 顯示短暫操作回饋 Toast
+     */
+    function showActionToast(message) {
+      const toast = document.getElementById('action-toast');
+      const textEl = document.getElementById('action-toast-text');
+      textEl.textContent = message;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window._actionToastTimer);
+      window._actionToastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2400);
+    }
+
+    /**
+     * 取得草稿區某規格目前數量
+     */
+    function getDraftQty(productId, type) {
+      return state.draft.quantities[`${productId}_${type}`] || 0;
+    }
+
+    /**
+     * 設定草稿區某規格數量並即時更新小計
+     */
+    window.setDraftQty = function(productId, type, newQty) {
+      const product = PRODUCTS.find(p => p.id === productId);
+      if (!product) return;
+      if (product.isSoldOut && !state.blackTeaRestocked) return;
+
+      const parsed = Math.max(0, Math.min(99, parseInt(newQty, 10) || 0));
+      state.draft.quantities[`${productId}_${type}`] = parsed;
+
+      updateDraftCardDOM(productId);
+      updateDraftTotals();
+    };
+
+    window.stepDraftQty = function(productId, type, delta) {
+      const current = getDraftQty(productId, type);
+      window.setDraftQty(productId, type, current + delta);
+    };
+
+    /**
+     * 局部更新點單區單一商品卡片的數字與小計
+     */
+    function updateDraftCardDOM(productId) {
+      const product = PRODUCTS.find(p => p.id === productId);
+      if (!product) return;
+
+      const soloQty = getDraftQty(productId, 'solo');
+      const shareQty = getDraftQty(productId, 'share');
+      const totalItemQty = soloQty + shareQty;
+      const totalItemPrice = (soloQty * (product.soloPrice || 0)) + (shareQty * (product.sharePrice || 0));
+
+      const cardEl = document.getElementById(`card-${productId}`);
+      if (cardEl) {
+        if (totalItemQty > 0) {
+          cardEl.classList.add('ring-2', 'ring-[#2563EB]/30', 'border-blue-200');
+          cardEl.classList.remove('border-slate-200/70');
+        } else {
+          cardEl.classList.remove('ring-2', 'ring-[#2563EB]/30', 'border-blue-200');
+          cardEl.classList.add('border-slate-200/70');
+        }
+      }
+
+      const itemSubtotalEl = document.getElementById(`card-subtotal-${productId}`);
+      if (itemSubtotalEl) {
+        itemSubtotalEl.textContent = totalItemPrice > 0 ? `小計 NT$${totalItemPrice.toLocaleString()}` : '';
+      }
+
+      // 更新獨享瓶
+      const soloInput = document.getElementById(`input-${productId}-solo`);
+      const soloSub = document.getElementById(`sub-${productId}-solo`);
+      if (soloInput && document.activeElement !== soloInput) {
+        soloInput.value = soloQty;
+      }
+      if (soloSub) {
+        soloSub.textContent = soloQty > 0 ? `NT$${(soloQty * product.soloPrice).toLocaleString()}` : 'NT$0';
+        soloSub.className = soloQty > 0 ? 'text-xs font-semibold text-[#1E40AF] tabular-nums' : 'text-xs text-slate-400 tabular-nums';
+      }
+
+      // 更新共享瓶
+      const shareInput = document.getElementById(`input-${productId}-share`);
+      const shareSub = document.getElementById(`sub-${productId}-share`);
+      if (shareInput && document.activeElement !== shareInput) {
+        shareInput.value = shareQty;
+      }
+      if (shareSub) {
+        shareSub.textContent = shareQty > 0 ? `NT$${(shareQty * product.sharePrice).toLocaleString()}` : 'NT$0';
+        shareSub.className = shareQty > 0 ? 'text-xs font-semibold text-[#1E40AF] tabular-nums' : 'text-xs text-slate-400 tabular-nums';
+      }
+    }
+
+    /**
+     * 計算並更新目前點單草稿區的總罐數與應付小計
+     */
+    function updateDraftTotals() {
+      let bottles = 0;
+      let price = 0;
+
+      PRODUCTS.forEach(p => {
+        const locked = p.isSoldOut && !state.blackTeaRestocked;
+        if (locked) return;
+        if (p.soloPrice !== null) {
+          const q = getDraftQty(p.id, 'solo');
+          bottles += q;
+          price += q * p.soloPrice;
+        }
+        if (p.sharePrice !== null) {
+          const q = getDraftQty(p.id, 'share');
+          bottles += q;
+          price += q * p.sharePrice;
+        }
+      });
+
+      document.getElementById('draft-total-bottles').textContent = bottles;
+      document.getElementById('draft-total-price').textContent = price.toLocaleString();
+
+      if (bottles > 0) {
+        hideComposerError();
+      }
+    }
+
+    function showComposerError(msg) {
+      const el = document.getElementById('composer-error-msg');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function hideComposerError() {
+      const el = document.getElementById('composer-error-msg');
+      el.classList.add('hidden');
+    }
+
+    /**
+     * 快速帶入姓名與備註輔助函式
+     */
+    window.fillBuyerName = function(name) {
+      const input = document.getElementById('input-buyer-name');
+      input.value = name;
+      state.draft.name = name;
+      hideComposerError();
+      input.focus();
+    };
+
+    window.appendNote = function(noteText) {
+      const input = document.getElementById('input-buyer-note');
+      const current = input.value.trim();
+      if (!current) {
+        input.value = noteText;
+      } else if (!current.includes(noteText)) {
+        input.value = `${current}、${noteText}`;
+      }
+      state.draft.note = input.value;
+    };
+
+    /**
+     * 渲染快速姓名帶入標籤（包含預設稱謂 + 已有團員名字）
+     */
+    function renderQuickNameChips() {
+      const container = document.getElementById('quick-name-chips');
+      const existingNames = state.records.map(r => r.name);
+      const defaults = ['團主本人', '同事A', '同事B', '部門公費'];
+      const merged = [...new Set([...existingNames, ...defaults])].slice(0, 5);
+
+      container.innerHTML = `<span class="text-[11px] text-slate-400">快速帶入：</span>` + merged.map(name => `
+        <button
+          type="button"
+          onclick="fillBuyerName('${escapeHtml(name)}')"
+          class="px-2 py-0.5 rounded-md text-[11px] bg-slate-100 hover:bg-blue-50 hover:text-[#1E40AF] text-slate-600 transition"
+        >${escapeHtml(name)}</button>
+      `).join('');
+    }
+
+    /**
+     * 渲染分類標籤列
+     */
+    function renderCategoryTabs() {
+      const container = document.getElementById('category-tabs');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const isActive = state.activeCategory === cat;
+        return `
+          <button
+            type="button"
+            onclick="selectCategory('${cat}')"
+            class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all ${
+              isActive
+                ? 'bg-[#1E40AF] text-white shadow-sm'
+                : 'bg-[#F5F7FA] text-slate-600 hover:bg-slate-200/70'
+            }"
+          >
+            ${cat}
+          </button>
+        `;
+      }).join('');
+    }
+
+    window.selectCategory = function(category) {
+      state.activeCategory = category;
+      renderCategoryTabs();
+      renderProducts();
+    };
+
+    /**
+     * 產生點單區單一規格（獨享瓶或共享瓶）的操作列 HTML
+     */
+    function buildBottleRowHTML(product, type) {
+      const isSolo = type === 'solo';
+      const label = isSolo ? '獨享瓶' : '共享瓶';
+      const volume = isSolo ? '580ml' : '920ml';
+      const price = isSolo ? product.soloPrice : product.sharePrice;
+
+      // 官網未列出規格（不可選）
+      if (price === null) {
+        return `
+          <div class="flex items-center justify-between py-2 px-3 rounded-xl bg-slate-50/90 border border-dashed border-slate-200">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs sm:text-sm font-medium text-slate-400">${label}</span>
+              <span class="text-[11px] text-slate-400">(${volume})</span>
+            </div>
+            <span class="text-[11px] font-medium text-slate-400 bg-slate-100 px-2 py-0.5 rounded-lg">官網未列出（不可選）</span>
+          </div>
+        `;
+      }
+
+      const locked = product.isSoldOut && !state.blackTeaRestocked;
+      const qty = locked ? 0 : getDraftQty(product.id, type);
+      const subtotal = qty * price;
+
+      return `
+        <div class="flex items-center justify-between gap-2 py-2 px-3 rounded-xl ${
+          locked ? 'bg-slate-50 opacity-65' : 'bg-[#F5F7FA]/80 hover:bg-[#F5F7FA]'
+        } border border-slate-200/60 transition-colors">
+          <!-- 左側規格與單價 -->
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs sm:text-sm font-semibold text-slate-800">${label}</span>
+              <span class="text-[11px] text-slate-400">(${volume})</span>
+            </div>
+            <div class="flex items-center gap-2 mt-0.5">
+              <span class="text-xs font-bold text-slate-700 tabular-nums">NT$${price}</span>
+              <span class="text-slate-300">|</span>
+              <span id="sub-${product.id}-${type}" class="${qty > 0 ? 'text-xs font-semibold text-[#1E40AF] tabular-nums' : 'text-xs text-slate-400 tabular-nums'}">
+                NT$${subtotal.toLocaleString()}
+              </span>
+            </div>
+          </div>
+
+          <!-- 右側數量步進器 -->
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              ${locked ? 'disabled' : ''}
+              onclick="stepDraftQty('${product.id}', '${type}', -1)"
+              aria-label="減少${product.name}${label}數量"
+              class="w-8 h-8 rounded-xl flex items-center justify-center bg-white border border-slate-200 text-slate-700 font-bold text-base shadow-2xs hover:bg-slate-50 hover:border-slate-300 active:scale-90 disabled:opacity-40 disabled:pointer-events-none transition"
+            >
+              −
+            </button>
+            <input
+              id="input-${product.id}-${type}"
+              type="number"
+              inputmode="numeric"
+              min="0"
+              max="99"
+              value="${qty}"
+              ${locked ? 'disabled' : ''}
+              oninput="setDraftQty('${product.id}', '${type}', this.value)"
+              onfocus="this.select()"
+              aria-label="${product.name}${label}數量"
+              class="w-11 h-8 text-center text-sm font-bold text-slate-900 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2563EB]/30 focus:border-[#2563EB] disabled:bg-slate-100 disabled:text-slate-400 tabular-nums"
+            />
+            <button
+              type="button"
+              ${locked ? 'disabled' : ''}
+              onclick="stepDraftQty('${product.id}', '${type}', 1)"
+              aria-label="增加${product.name}${label}數量"
+              class="w-8 h-8 rounded-xl flex items-center justify-center bg-white border border-slate-200 text-[#1E40AF] font-bold text-base shadow-2xs hover:bg-blue-50 hover:border-blue-200 active:scale-90 disabled:opacity-40 disabled:pointer-events-none transition"
+            >
+              +
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * 渲染點單區商品卡片列表
+     */
+    function renderProducts() {
+      const grid = document.getElementById('product-grid');
+      const filtered = PRODUCTS.filter(product => {
+        if (state.activeCategory !== '全部品項' && product.category !== state.activeCategory) {
+          return false;
+        }
+        return true;
+      });
+
+      grid.innerHTML = filtered.map(product => {
+        const locked = product.isSoldOut && !state.blackTeaRestocked;
+        const soloQty = locked ? 0 : getDraftQty(product.id, 'solo');
+        const shareQty = locked ? 0 : getDraftQty(product.id, 'share');
+        const itemQty = soloQty + shareQty;
+        const itemSubtotal = (soloQty * (product.soloPrice || 0)) + (shareQty * (product.sharePrice || 0));
+
+        let badgeHTML = '';
+        if (product.isSoldOut) {
+          if (state.blackTeaRestocked) {
+            badgeHTML = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">模擬補貨計入中</span>`;
+          } else {
+            badgeHTML = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-600 border border-rose-200">官網售完</span>`;
+          }
+        } else if (product.badge === '人氣商品') {
+          badgeHTML = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">★ 人氣商品</span>`;
+        }
+
+        return `
+          <article
+            id="card-${product.id}"
+            class="bg-white rounded-2xl p-4 border ${
+              itemQty > 0 ? 'ring-2 ring-[#2563EB]/30 border-blue-200' : 'border-slate-200/70'
+            } transition-all flex flex-col justify-between"
+          >
+            <div class="mb-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center flex-wrap gap-1.5">
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">${product.category}</span>
+                  <h3 class="text-base font-bold text-slate-900">${product.name}</h3>
+                  ${badgeHTML}
+                </div>
+                <span id="card-subtotal-${product.id}" class="text-xs font-bold text-[#1E40AF] tabular-nums shrink-0">
+                  ${itemSubtotal > 0 ? `小計 NT$${itemSubtotal.toLocaleString()}` : ''}
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">${product.description}</p>
+            </div>
+
+            <div class="space-y-2">
+              ${buildBottleRowHTML(product, 'solo')}
+              ${buildBottleRowHTML(product, 'share')}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    /**
+     * 進入新增模式（重置點單區）
+     */
+    function enterCreateMode() {
+      state.draft.editingId = null;
+      state.draft.name = '';
+      state.draft.note = '';
+      resetDraftQuantities();
+
+      document.getElementById('input-buyer-name').value = '';
+      document.getElementById('input-buyer-note').value = '';
+      document.getElementById('composer-badge').textContent = '新增點單';
+      document.getElementById('composer-badge').className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-[#1E40AF] text-white';
+      document.getElementById('composer-title').textContent = '登記團員個人購買紀錄';
+      document.getElementById('btn-submit-text').textContent = '加入團購紀錄';
+      document.getElementById('btn-cancel-edit').classList.add('hidden');
+      document.getElementById('order-composer-section').classList.remove('ring-2', 'ring-amber-400/60');
+
+      hideComposerError();
+      renderProducts();
+      updateDraftTotals();
+    }
+
+    /**
+     * 提交目前點單（新增或儲存編輯）
+     */
+    function handleSubmitOrder() {
+      const nameInput = document.getElementById('input-buyer-name');
+      const noteInput = document.getElementById('input-buyer-note');
+      const name = nameInput.value.trim();
+      const note = noteInput.value.trim();
+
+      if (!name) {
+        showComposerError('請先輸入「訂購人姓名」再加入紀錄！');
+        nameInput.focus();
+        return;
+      }
+
+      // 整理大於 0 且有效的購買項目
+      const selectedItems = {};
+      let totalBottles = 0;
+
+      PRODUCTS.forEach(p => {
+        const locked = p.isSoldOut && !state.blackTeaRestocked;
+        if (locked) return;
+
+        if (p.soloPrice !== null) {
+          const q = getDraftQty(p.id, 'solo');
+          if (q > 0) {
+            selectedItems[`${p.id}_solo`] = q;
+            totalBottles += q;
+          }
+        }
+        if (p.sharePrice !== null) {
+          const q = getDraftQty(p.id, 'share');
+          if (q > 0) {
+            selectedItems[`${p.id}_share`] = q;
+            totalBottles += q;
+          }
+        }
+      });
+
+      if (totalBottles === 0) {
+        showComposerError('請至少選擇 1 罐飲料再加入紀錄！');
+        return;
+      }
+
+      if (state.draft.editingId) {
+        // 更新既有紀錄
+        const idx = state.records.findIndex(r => r.id === state.draft.editingId);
+        if (idx !== -1) {
+          state.records[idx] = {
+            ...state.records[idx],
+            name,
+            note,
+            items: selectedItems,
+          };
+          showActionToast(`已儲存「${name}」的變更`);
+        }
+      } else {
+        // 新增一筆個人紀錄
+        state.records.unshift({
+          id: `rec_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          name,
+          note,
+          paid: false,
+          items: selectedItems,
+        });
+        showActionToast(`已加入「${name}」的購買紀錄（${totalBottles} 罐）`);
+      }
+
+      saveToStorage();
+      enterCreateMode();
+      renderAllGroupViews();
+    }
+
+    /**
+     * 載入某筆個人紀錄至上方點單區進行編輯
+     */
+    window.editRecord = function(recordId) {
+      const record = state.records.find(r => r.id === recordId);
+      if (!record) return;
+
+      state.draft.editingId = record.id;
+      state.draft.name = record.name;
+      state.draft.note = record.note || '';
+      resetDraftQuantities();
+
+      Object.entries(record.items).forEach(([key, qty]) => {
+        if (Object.prototype.hasOwnProperty.call(state.draft.quantities, key)) {
+          state.draft.quantities[key] = qty;
+        }
+      });
+
+      document.getElementById('input-buyer-name').value = record.name;
+      document.getElementById('input-buyer-note').value = record.note || '';
+      document.getElementById('composer-badge').textContent = '編輯模式';
+      document.getElementById('composer-badge').className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500 text-white';
+      document.getElementById('composer-title').textContent = `正在修改「${record.name}」的點單`;
+      document.getElementById('btn-submit-text').textContent = '儲存變更';
+      document.getElementById('btn-cancel-edit').classList.remove('hidden');
+      document.getElementById('order-composer-section').classList.add('ring-2', 'ring-amber-400/60');
+
+      hideComposerError();
+      renderProducts();
+      updateDraftTotals();
+
+      // 平滑捲動回上方點單區
+      document.getElementById('order-composer-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    /**
+     * 切換單筆紀錄的已收款 / 未收款狀態
+     */
+    window.toggleRecordPaid = function(recordId) {
+      const record = state.records.find(r => r.id === recordId);
+      if (!record) return;
+
+      record.paid = !record.paid;
+      saveToStorage();
+      renderAllGroupViews();
+      showActionToast(record.paid ? `已標記「${record.name}」為已收款` : `已改回「${record.name}」為未收款`);
+    };
+
+    /**
+     * 刪除單筆個人紀錄
+     */
+    window.deleteRecord = function(recordId) {
+      const target = state.records.find(r => r.id === recordId);
+      if (!target) return;
+
+      if (state.draft.editingId === recordId) {
+        enterCreateMode();
+      }
+      state.records = state.records.filter(r => r.id !== recordId);
+      saveToStorage();
+      renderAllGroupViews();
+      showActionToast(`已刪除「${target.name}」的紀錄`);
+    };
+
+    /**
+     * 一鍵載入範例多人團購名單
+     */
+    window.loadSampleRecords = function() {
+      // 深拷貝範例資料避免參考污染
+      state.records = JSON.parse(JSON.stringify(SAMPLE_RECORDS));
+      saveToStorage();
+      renderAllGroupViews();
+      showActionToast('已載入 6 位團員範例名單（共 30 罐免運）');
+    };
+
+    /**
+     * 計算單筆個人紀錄的明細、總罐數與應付金額
+     */
+    function evaluateRecord(record) {
+      let bottles = 0;
+      let amount = 0;
+      const itemTags = [];
+
+      PRODUCTS.forEach(p => {
+        const locked = p.isSoldOut && !state.blackTeaRestocked;
+        if (locked) return;
+
+        const soloQty = record.items[`${p.id}_solo`] || 0;
+        if (soloQty > 0 && p.soloPrice !== null) {
+          bottles += soloQty;
+          amount += soloQty * p.soloPrice;
+          itemTags.push({
+            label: `${p.name} 獨享(580ml)`,
+            qty: soloQty,
+            subtotal: soloQty * p.soloPrice
+          });
+        }
+
+        const shareQty = record.items[`${p.id}_share`] || 0;
+        if (shareQty > 0 && p.sharePrice !== null) {
+          bottles += shareQty;
+          amount += shareQty * p.sharePrice;
+          itemTags.push({
+            label: `${p.name} 共享(920ml)`,
+            qty: shareQty,
+            subtotal: shareQty * p.sharePrice
+          });
+        }
+      });
+
+      return { bottles, amount, itemTags };
+    }
+
+    /**
+     * 計算全團彙整統計（總人數、總罐數、獨享/共享數、總金額、已收/待收款、廠商下單總表）
+     */
+    function calculateGroupAggregates() {
+      let totalPeople = state.records.length;
+      let soloBottles = 0;
+      let shareBottles = 0;
+      let totalAmount = 0;
+      let paidAmount = 0;
+      let unpaidAmount = 0;
+
+      // 依品項與瓶型彙整廠商下單清單
+      const vendorMap = {};
+      PRODUCTS.forEach(p => {
+        if (p.soloPrice !== null) {
+          vendorMap[`${p.id}_solo`] = {
+            productId: p.id,
+            name: p.name,
+            category: p.category,
+            typeLabel: '獨享瓶 (580ml)',
+            unitPrice: p.soloPrice,
+            qty: 0,
+            subtotal: 0
+          };
+        }
+        if (p.sharePrice !== null) {
+          vendorMap[`${p.id}_share`] = {
+            productId: p.id,
+            name: p.name,
+            category: p.category,
+            typeLabel: '共享瓶 (920ml)',
+            unitPrice: p.sharePrice,
+            qty: 0,
+            subtotal: 0
+          };
+        }
+      });
+
+      state.records.forEach(record => {
+        const evalRes = evaluateRecord(record);
+        totalAmount += evalRes.amount;
+        if (record.paid) {
+          paidAmount += evalRes.amount;
+        } else {
+          unpaidAmount += evalRes.amount;
+        }
+
+        PRODUCTS.forEach(p => {
+          const locked = p.isSoldOut && !state.blackTeaRestocked;
+          if (locked) return;
+
+          const sQty = record.items[`${p.id}_solo`] || 0;
+          if (sQty > 0 && p.soloPrice !== null) {
+            soloBottles += sQty;
+            vendorMap[`${p.id}_solo`].qty += sQty;
+            vendorMap[`${p.id}_solo`].subtotal += sQty * p.soloPrice;
+          }
+
+          const shQty = record.items[`${p.id}_share`] || 0;
+          if (shQty > 0 && p.sharePrice !== null) {
+            shareBottles += shQty;
+            vendorMap[`${p.id}_share`].qty += shQty;
+            vendorMap[`${p.id}_share`].subtotal += shQty * p.sharePrice;
+          }
+        });
+      });
+
+      const vendorList = Object.values(vendorMap).filter(v => v.qty > 0);
+      const totalBottles = soloBottles + shareBottles;
+
+      return {
+        totalPeople,
+        soloBottles,
+        shareBottles,
+        totalBottles,
+        totalAmount,
+        paidAmount,
+        unpaidAmount,
+        vendorList
+      };
+    }
+
+    /**
+     * 渲染個人購買紀錄卡片列表
+     */
+    function renderRecordsList() {
+      const listEl = document.getElementById('records-list');
+      const emptyEl = document.getElementById('records-empty-state');
+      const stripEl = document.getElementById('payment-summary-strip');
+
+      document.getElementById('member-count-badge').textContent = `${state.records.length} 人`;
+
+      if (state.records.length === 0) {
+        listEl.innerHTML = '';
+        stripEl.classList.add('hidden');
+        stripEl.classList.remove('grid');
+        emptyEl.classList.remove('hidden');
+        document.getElementById('empty-records-title').textContent = '目前尚未有任何團員購買紀錄';
+        document.getElementById('empty-records-desc').textContent = '請在上方輸入訂購人姓名並選擇飲料加入，或直接載入範例名單體驗多人對帳功能。';
+        return;
+      }
+
+      stripEl.classList.remove('hidden');
+      stripEl.classList.add('grid');
+
+      const filteredRecords = state.records.filter(r => {
+        if (state.paymentFilter === 'paid') return r.paid;
+        if (state.paymentFilter === 'unpaid') return !r.paid;
+        return true;
+      });
+
+      if (filteredRecords.length === 0) {
+        listEl.innerHTML = `
+          <div class="py-8 text-center text-xs sm:text-sm text-slate-500 bg-[#F5F7FA]/70 rounded-2xl border border-dashed border-slate-200">
+            此篩選條件下沒有符合的團員紀錄。
+          </div>
+        `;
+        emptyEl.classList.add('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+
+      listEl.innerHTML = filteredRecords.map(record => {
+        const { bottles, amount, itemTags } = evaluateRecord(record);
+        const isEditingThis = state.draft.editingId === record.id;
+
+        const tagsHTML = itemTags.length > 0
+          ? itemTags.map(t => `
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-[#F5F7FA] text-slate-700 border border-slate-200/80">
+                <span>${escapeHtml(t.label)}</span>
+                <strong class="text-[#1E40AF] font-bold">× ${t.qty}</strong>
+              </span>
+            `).join('')
+          : `<span class="text-xs text-rose-500">（所選品項目前鎖定無庫存）</span>`;
+
+        return `
+          <div class="rounded-2xl p-4 border ${
+            isEditingThis
+              ? 'border-amber-400 bg-amber-50/30 ring-2 ring-amber-400/30'
+              : record.paid
+                ? 'border-emerald-200/70 bg-white hover:border-emerald-300'
+                : 'border-slate-200/80 bg-white hover:border-blue-200'
+          } shadow-2xs transition-all">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <!-- 左側：訂購人、備註與飲品標籤 -->
+              <div class="space-y-2 min-w-0 flex-1">
+                <div class="flex items-center flex-wrap gap-2">
+                  <h3 class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(record.name)}</h3>
+                  <!-- 一鍵切換收款狀態按鈕 -->
+                  <button
+                    type="button"
+                    onclick="toggleRecordPaid('${record.id}')"
+                    class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold transition active:scale-95 ${
+                      record.paid
+                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
+                        : 'bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100'
+                    }"
+                    title="點擊切換收款狀態"
+                  >
+                    <span>${record.paid ? '✅ 已收款' : '⏳ 未收款'}</span>
+                  </button>
+                  ${record.note ? `<span class="text-xs text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">備註：${escapeHtml(record.note)}</span>` : ''}
+                </div>
+
+                <!-- 購買品項標籤列 -->
+                <div class="flex items-center flex-wrap gap-1.5">
+                  ${tagsHTML}
+                </div>
+              </div>
+
+              <!-- 右側：個人總罐數、應付金額與操作按鈕 -->
+              <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 pt-2.5 sm:pt-0 border-t sm:border-t-0 border-slate-100 shrink-0">
+                <div class="text-left sm:text-right">
+                  <span class="text-xs text-slate-500">共 <strong class="text-slate-800">${bottles}</strong> 罐・應付</span>
+                  <div class="text-base sm:text-lg font-bold text-[#1E40AF] tabular-nums">NT$${amount.toLocaleString()}</div>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onclick="editRecord('${record.id}')"
+                    class="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-600 bg-slate-100 hover:bg-blue-50 hover:text-[#1E40AF] transition"
+                  >
+                    編輯
+                  </button>
+                  <button
+                    type="button"
+                    onclick="deleteRecord('${record.id}')"
+                    class="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-500 bg-slate-100 hover:bg-rose-50 hover:text-rose-600 transition"
+                  >
+                    刪除
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * 渲染廠商下單品項總表
+     */
+    function renderVendorSummary(aggregates) {
+      const container = document.getElementById('vendor-summary-container');
+      const badge = document.getElementById('vendor-summary-badge');
+
+      badge.textContent = `共 ${aggregates.vendorList.length} 種規格・${aggregates.totalBottles} 罐`;
+
+      if (aggregates.vendorList.length === 0) {
+        container.innerHTML = `
+          <div class="py-6 text-center text-xs sm:text-sm text-slate-400 bg-[#F5F7FA]/70 rounded-2xl border border-dashed border-slate-200">
+            尚無可彙整的下單品項，請先新增團員購買紀錄。
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="overflow-x-auto rounded-2xl border border-slate-200/80">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-[#F5F7FA] text-slate-500 text-xs border-b border-slate-200/80">
+                <th class="py-2.5 px-3.5 font-semibold">系列</th>
+                <th class="py-2.5 px-3.5 font-semibold">品項與瓶型規格</th>
+                <th class="py-2.5 px-3.5 font-semibold text-right">單價</th>
+                <th class="py-2.5 px-3.5 font-semibold text-right">全團總罐數</th>
+                <th class="py-2.5 px-3.5 font-semibold text-right">品項小計</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
+              ${aggregates.vendorList.map(item => `
+                <tr class="hover:bg-blue-50/30 transition-colors">
+                  <td class="py-2.5 px-3.5 text-slate-500 whitespace-nowrap">${item.category}</td>
+                  <td class="py-2.5 px-3.5 font-semibold text-slate-900 whitespace-nowrap">${item.name} <span class="font-normal text-slate-500">${item.typeLabel}</span></td>
+                  <td class="py-2.5 px-3.5 text-right text-slate-600 tabular-nums">NT$${item.unitPrice}</td>
+                  <td class="py-2.5 px-3.5 text-right font-bold text-[#1E40AF] tabular-nums">× ${item.qty} 罐</td>
+                  <td class="py-2.5 px-3.5 text-right font-semibold text-slate-800 tabular-nums">NT$${item.subtotal.toLocaleString()}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+            <tfoot>
+              <tr class="bg-blue-50/50 border-t border-slate-200/80 font-bold text-xs sm:text-sm">
+                <td colspan="3" class="py-3 px-3.5 text-slate-700">全團下單合計</td>
+                <td class="py-3 px-3.5 text-right text-[#1E40AF] tabular-nums">${aggregates.totalBottles} 罐</td>
+                <td class="py-3 px-3.5 text-right text-[#1E40AF] tabular-nums">NT$${aggregates.totalAmount.toLocaleString()}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      `;
+    }
+
+    /**
+     * 更新全團統計看板、免運進度條與所有視圖
+     */
+    function renderAllGroupViews() {
+      const agg = calculateGroupAggregates();
+
+      renderQuickNameChips();
+      renderRecordsList();
+      renderVendorSummary(agg);
+
+      // 更新收款概覽條
+      document.getElementById('strip-total-amount').textContent = `NT$${agg.totalAmount.toLocaleString()}`;
+      document.getElementById('strip-paid-amount').textContent = `NT$${agg.paidAmount.toLocaleString()}`;
+      document.getElementById('strip-unpaid-amount').textContent = `NT$${agg.unpaidAmount.toLocaleString()}`;
+
+      // 更新底部看板數字
+      document.getElementById('stat-total-people').textContent = agg.totalPeople;
+      document.getElementById('stat-total-bottles').textContent = agg.totalBottles;
+      document.getElementById('stat-bottle-breakdown').textContent = `(獨享 ${agg.soloBottles} / 共享 ${agg.shareBottles})`;
+      document.getElementById('stat-total-price').textContent = agg.totalAmount.toLocaleString();
+      document.getElementById('stat-paid-price').textContent = `已收 $${agg.paidAmount.toLocaleString()}`;
+      document.getElementById('stat-unpaid-price').textContent = `待收 $${agg.unpaidAmount.toLocaleString()}`;
+
+      // 更新 30 罐免運進度條
+      const progressBar = document.getElementById('shipping-progress-bar');
+      const statusText = document.getElementById('shipping-status-text');
+      const progressLabel = document.getElementById('shipping-progress-label');
+
+      const pct = Math.min(100, (agg.totalBottles / FREE_SHIPPING_THRESHOLD) * 100);
+      progressBar.style.width = `${pct}%`;
+      progressLabel.textContent = `${agg.totalBottles} / ${FREE_SHIPPING_THRESHOLD} 罐`;
+
+      if (agg.totalBottles >= FREE_SHIPPING_THRESHOLD) {
+        const extra = agg.totalBottles - FREE_SHIPPING_THRESHOLD;
+        progressBar.className = 'h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-500 ease-out';
+        statusText.className = 'font-bold text-emerald-600 flex items-center gap-1.5 text-xs sm:text-sm';
+        statusText.innerHTML = `<span>🎉 已達 30 罐免運門檻！${extra > 0 ? `（目前共 ${agg.totalBottles} 罐，超出 ${extra} 罐）` : '（低溫宅配免運費）'}</span>`;
+      } else {
+        const remaining = FREE_SHIPPING_THRESHOLD - agg.totalBottles;
+        progressBar.className = 'h-full rounded-full bg-gradient-to-r from-[#1E40AF] to-[#2563EB] transition-all duration-500 ease-out';
+        statusText.className = 'font-semibold text-slate-700 flex items-center gap-1.5 text-xs sm:text-sm';
+        statusText.innerHTML = `
+          <span class="w-2 h-2 rounded-full bg-[#2563EB] animate-pulse"></span>
+          <span>距離 30 罐低溫宅配免運還差 <strong class="text-[#1E40AF] text-sm sm:text-base">${remaining}</strong> 罐</span>
+        `;
+      }
+    }
+
+    /**
+     * 產生兩種格式的 LINE 群組統計文案
+     */
+    function generateSummaryText(format) {
+      const agg = calculateGroupAggregates();
+      const today = new Date();
+      const dateStr = `${today.getFullYear()}/${String(today.getMonth() + 1).padStart(2, '0')}/${String(today.getDate()).padStart(2, '0')}`;
+
+      if (state.records.length === 0) {
+        return `【原茶製所 YUANCHA 團購統計】\n目前尚未有任何團員購買紀錄，請先新增團員點單喔！`;
+      }
+
+      const shippingLine = agg.totalBottles >= FREE_SHIPPING_THRESHOLD
+        ? `✅ 已達 30 罐低溫宅配免運門檻！`
+        : `⚠️ 距離 30 罐免運還差 ${FREE_SHIPPING_THRESHOLD - agg.totalBottles} 罐`;
+
+      if (format === 'vendor') {
+        const vendorLines = agg.vendorList.map((v, idx) => {
+          return `${idx + 1}. ${v.name} ${v.typeLabel} × ${v.qty} 罐 ＝ NT$${v.subtotal.toLocaleString()}`;
+        }).join('\n');
+
+        return [
+          `📦【原茶製所 YUANCHA｜廠商下單總表】`,
+          `統計日期：${dateStr}`,
+          `------------------------------`,
+          vendorLines,
+          `------------------------------`,
+          `🥤 全團總罐數：${agg.totalBottles} 罐（獨享 ${agg.soloBottles} 罐 / 共享 ${agg.shareBottles} 罐）`,
+          `🚚 免運進度：${shippingLine}`,
+          `💰 全團下單總金額：NT$${agg.totalAmount.toLocaleString()}`
+        ].join('\n');
+      }
+
+      // 預設：群組個人明細＆收款狀態
+      const memberLines = state.records.map((rec, idx) => {
+        const { bottles, amount, itemTags } = evaluateRecord(rec);
+        const statusIcon = rec.paid ? '✅已收' : '⬜未收';
+        const itemsStr = itemTags.map(t => `${t.label}×${t.qty}`).join('、');
+        const noteStr = rec.note ? `（備註：${rec.note}）` : '';
+        return `${idx + 1}. [${statusIcon}] ${rec.name}：${itemsStr}｜共 ${bottles} 罐 NT$${amount.toLocaleString()}${noteStr}`;
+      }).join('\n');
+
+      return [
+        `🍵【原茶製所 YUANCHA｜團購明細＆對帳表】`,
+        `統計日期：${dateStr}（共 ${agg.totalPeople} 人跟團）`,
+        `------------------------------`,
+        memberLines,
+        `------------------------------`,
+        `🥤 全團總罐數：${agg.totalBottles} 罐（${shippingLine}）`,
+        `💰 全團總金額：NT$${agg.totalAmount.toLocaleString()}`,
+        `💵 收款進度：已收 NT$${agg.paidAmount.toLocaleString()} ／ 待收 NT$${agg.unpaidAmount.toLocaleString()}`
+      ].join('\n');
+    }
+
+    /**
+     * 切換 Modal 中的文案格式
+     */
+    window.switchSummaryFormat = function(format) {
+      state.summaryFormat = format;
+      const tabMember = document.getElementById('tab-format-member');
+      const tabVendor = document.getElementById('tab-format-vendor');
+      const hintEl = document.getElementById('modal-format-hint');
+
+      if (format === 'member') {
+        tabMember.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-white text-[#1E40AF] shadow-xs transition';
+        tabVendor.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-medium text-slate-500 hover:text-slate-800 transition';
+        hintEl.textContent = '列出每位團員購買品項、應付金額與 ✅已收 / ⬜未收 狀態，方便貼上 LINE 群組催收對帳：';
+      } else {
+        tabVendor.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-white text-[#1E40AF] shadow-xs transition';
+        tabMember.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-medium text-slate-500 hover:text-slate-800 transition';
+        hintEl.textContent = '依品項與瓶型合併計算全團總罐數與總金額，方便團主直接對照官網下單：';
+      }
+
+      document.getElementById('summary-textarea').value = generateSummaryText(format);
+      document.getElementById('copy-toast').classList.add('hidden');
+      document.getElementById('copy-toast').classList.remove('flex');
+    };
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    /**
+     * 綁定所有 UI 事件
+     */
+    function bindEvents() {
+      // 訂購人輸入時清除錯誤提示
+      document.getElementById('input-buyer-name').addEventListener('input', (e) => {
+        state.draft.name = e.target.value;
+        if (e.target.value.trim()) hideComposerError();
+      });
+
+      document.getElementById('input-buyer-note').addEventListener('input', (e) => {
+        state.draft.note = e.target.value;
+      });
+
+      // 提交點單按鈕
+      document.getElementById('btn-submit-order').addEventListener('click', handleSubmitOrder);
+
+      // 清空目前草稿選單
+      document.getElementById('btn-clear-draft').addEventListener('click', () => {
+        resetDraftQuantities();
+        renderProducts();
+        updateDraftTotals();
+      });
+
+      // 取消編輯模式
+      document.getElementById('btn-cancel-edit').addEventListener('click', () => {
+        enterCreateMode();
+        showActionToast('已取消編輯');
+      });
+
+      // 古味紅茶模擬補貨開關
+      document.getElementById('toggle-blacktea-restock').addEventListener('change', (e) => {
+        state.blackTeaRestocked = e.target.checked;
+        if (!state.blackTeaRestocked) {
+          state.draft.quantities['classic_black_tea_solo'] = 0;
+          state.draft.quantities['classic_black_tea_share'] = 0;
+        }
+        saveToStorage();
+        renderProducts();
+        updateDraftTotals();
+        renderAllGroupViews();
+        showActionToast(state.blackTeaRestocked ? '已解鎖古味紅茶模擬補貨計入' : '已恢復古味紅茶官網售完鎖定');
+      });
+
+      // 收款狀態篩選按鈕群
+      document.querySelectorAll('.payment-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.paymentFilter = btn.dataset.filter;
+          document.querySelectorAll('.payment-filter-btn').forEach(b => {
+            b.className = 'payment-filter-btn px-2.5 py-1 rounded-lg text-slate-500 hover:text-slate-800 transition';
+          });
+          btn.className = 'payment-filter-btn px-2.5 py-1 rounded-lg bg-white text-slate-900 shadow-2xs transition';
+          renderRecordsList();
+        });
+      });
+
+      // 載入範例名單按鈕
+      document.getElementById('btn-load-sample').addEventListener('click', loadSampleRecords);
+
+      // 清空全部紀錄確認流程
+      const clearConfirmBar = document.getElementById('clear-confirm-bar');
+      document.getElementById('btn-clear-all-records').addEventListener('click', () => {
+        if (state.records.length === 0) return;
+        clearConfirmBar.classList.remove('hidden');
+        clearConfirmBar.classList.add('flex');
+      });
+
+      document.getElementById('btn-cancel-clear').addEventListener('click', () => {
+        clearConfirmBar.classList.add('hidden');
+        clearConfirmBar.classList.remove('flex');
+      });
+
+      document.getElementById('btn-confirm-clear').addEventListener('click', () => {
+        state.records = [];
+        saveToStorage();
+        if (state.draft.editingId) enterCreateMode();
+        renderAllGroupViews();
+        clearConfirmBar.classList.add('hidden');
+        clearConfirmBar.classList.remove('flex');
+        showActionToast('已清空所有團購紀錄');
+      });
+
+      // 群組統計複製 Modal 控制
+      const modal = document.getElementById('summary-modal');
+      const textarea = document.getElementById('summary-textarea');
+      const copyToast = document.getElementById('copy-toast');
+
+      document.getElementById('btn-open-summary').addEventListener('click', () => {
+        window.switchSummaryFormat(state.summaryFormat);
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
+
+      const closeModal = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+      document.getElementById('btn-close-modal-bottom').addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+
+      // 一鍵複製文案
+      document.getElementById('btn-copy-summary').addEventListener('click', () => {
+        textarea.select();
+        textarea.setSelectionRange(0, 99999);
+        try {
+          document.execCommand('copy');
+          copyToast.classList.remove('hidden');
+          copyToast.classList.add('flex');
+        } catch (err) {
+          console.error('複製失敗:', err);
+        }
+      });
+    }
+
+    // 啟動應用程式
+    document.addEventListener('DOMContentLoaded', () => {
+      resetDraftQuantities();
+      loadFromStorage();
+      renderCategoryTabs();
+      renderProducts();
+      updateDraftTotals();
+      renderAllGroupViews();
+      bindEvents();
+    });
+  </script>
+</body>
+</html>
